@@ -1,12 +1,9 @@
-package com.example.travel_crisis_agent.dto;
+package com.travel.crisis.dto;
 
-import lombok.Data;
-
-@Data
-public class FlightOption {
-    String flightNumber;
-    String airline;
-    String departureTime;
-    int priceInInr;
-    int seatsAvailabl;
-}
+public record FlightOption(
+        String flightNumber,
+        String airline,
+        String departureTime,
+        int priceInInr,
+        int seatsAvailable
+) {}

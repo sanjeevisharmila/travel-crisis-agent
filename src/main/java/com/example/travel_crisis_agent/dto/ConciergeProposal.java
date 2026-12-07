@@ -1,11 +1,8 @@
-package com.example.travel_crisis_agent.dto;
+package com.travel.crisis.dto;
 
-import lombok.Data;
-
-@Data
-public class ConciergeProposal {
-    String recommendedFlightNumber;
-    int finalCostInr;
-    String userAlertMessage;
-    String draftedHotelEmail;
-}
+public record ConciergeProposal(
+        String recommendedFlightNumber,
+        int finalCostInr,
+        String userAlertMessage,
+        String draftedHotelEmail
+) {}
