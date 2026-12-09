@@ -23,3 +23,21 @@ spring:
     init:
       mode: always
       data-locations: classpath:db/init.sql
+      data:
+        redis:
+          host: localhost
+          port: 6379
+
+        ai:
+          google:
+            genai:
+              api-key: GEMINI_API_KEY
+              chat:
+                options:
+                  model: gemini-2.5-flash
+                  temperature: 0.2
+
+      app:
+        redis:
+          trip-key-prefix: "trip:crisis:"
+          trip-ttl-hours: 48
