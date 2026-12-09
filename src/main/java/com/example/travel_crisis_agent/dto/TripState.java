@@ -16,7 +16,7 @@ public record TripState(
         String leg2DepartureTime,
         String ticketType,
         int delayMinutes,
-        List<com.travel.crisis.dto.FlightOption> foundFlights,
-        com.travel.crisis.dto.PolicyEntitlement policyRules,
-        com.travel.crisis.dto.ConciergeProposal proposal
+        List<FlightOption> foundFlights,
+        PolicyEntitlement policyRules,
+        ConciergeProposal proposal
 ) {}

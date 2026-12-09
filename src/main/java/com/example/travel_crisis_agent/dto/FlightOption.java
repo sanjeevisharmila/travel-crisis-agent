@@ -1,4 +1,4 @@
-package com.travel.crisis.dto;
+package com.example.travel_crisis_agent.dto;
 
 public record FlightOption(
         String flightNumber,

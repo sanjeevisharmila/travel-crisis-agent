@@ -1,5 +1,6 @@
 package com.example.travel_crisis_agent.agents;
 
+import com.example.travel_crisis_agent.dto.PolicyEntitlement;
 import com.example.travel_crisis_agent.tools.PolicyLookupTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -19,11 +20,11 @@ public class TicketRulesAgent {
                 .build();
     }
 
-    public com.travel.crisis.dto.PolicyEntitlement evaluateRules(String airlineName, String ticketType, int delayMinutes) {
+    public PolicyEntitlement evaluateRules(String airlineName, String ticketType, int delayMinutes) {
         return chatClient.prompt()
                 .user("Check entitlements for airline '" + airlineName + "', ticket '" + ticketType +
                         "' with a " + delayMinutes + " minute delay.")
                 .call()
-                .entity(com.travel.crisis.dto.PolicyEntitlement.class);
+                .entity(PolicyEntitlement.class);
     }
 }

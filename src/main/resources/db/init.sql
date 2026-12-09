@@ -42,13 +42,21 @@ CREATE TABLE IF NOT EXISTS crisis_audit_logs (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Seed Sample Airline Policies
-INSERT INTO airline_policies (airline_name, ticket_type, min_delay_minutes, free_rebooking, meal_voucher_amount_inr, policy_description)
-VALUES
-    ('Air India', 'Flexi-Economy', 60, TRUE, 1500, 'Delays >= 60 mins on Flexi-Economy qualify for ₹0 rebooking on any same-day Air India flight plus a ₹1,500 terminal meal voucher.'),
-    ('IndiGo', 'Saver-Economy', 120, FALSE, 500, 'Delays >= 120 mins qualify for a ₹500 refreshment voucher; standard fare difference applies for rebooking.');
 
--- Seed Sample Trips for Immediate Testing
+-- Seed Sample Airline Policies (only if not already inserted)
+INSERT INTO airline_policies (airline_name, ticket_type, min_delay_minutes, free_rebooking, meal_voucher_amount_inr, policy_description)
+SELECT 'Air India', 'Flexi-Economy', 60, TRUE, 1500, 'Delays >= 60 mins on Flexi-Economy qualify for ₹0 rebooking on any same-day Air India flight plus a ₹1,500 terminal meal voucher.'
+WHERE NOT EXISTS (
+    SELECT 1 FROM airline_policies WHERE airline_name = 'Air India' AND ticket_type = 'Flexi-Economy'
+);
+
+INSERT INTO airline_policies (airline_name, ticket_type, min_delay_minutes, free_rebooking, meal_voucher_amount_inr, policy_description)
+SELECT 'IndiGo', 'Saver-Economy', 120, FALSE, 500, 'Delays >= 120 mins qualify for a ₹500 refreshment voucher; standard fare difference applies for rebooking.'
+WHERE NOT EXISTS (
+    SELECT 1 FROM airline_policies WHERE airline_name = 'IndiGo' AND ticket_type = 'Saver-Economy'
+);
+
+-- Seed Sample Trips for Immediate Testing (ignore if trip_id already exists)
 INSERT INTO trips (
     trip_id, passenger_name, passenger_email, hotel_email, airline_name,
     leg1_flight, leg1_origin, leg1_destination, leg1_scheduled_arrival,
@@ -67,4 +75,5 @@ VALUES
         '6E-204', 'HYD', 'BLR', '2026-12-06 14:00:00',
         '6E-51', 'SIN', '2026-12-06 15:15:00',
         'Saver-Economy', 'MONITORING', CURRENT_TIMESTAMP
-    );
+    )
+ON CONFLICT (trip_id) DO NOTHING;

@@ -4,7 +4,7 @@ import com.example.travel_crisis_agent.tools.FlightSearchTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
-
+import com.travel.crisis.dto.FlightOption;
 import java.util.List;
 
 @Service
@@ -23,11 +23,11 @@ public class FlightFinderAgent {
                 .build();
     }
 
-    public List<com.travel.crisis.dto.FlightOption> findAlternatives(String origin, String destination, String newArrivalTime) {
+    public List<FlightOption> findAlternatives(String origin, String destination, String newArrivalTime) {
         return chatClient.prompt()
                 .user("Passenger lands in " + origin + " at " + newArrivalTime +
                         ". Find flights from " + origin + " to " + destination + " departing at least 90 minutes later.")
                 .call()
-                .entity(new ParameterizedTypeReference<List<com.travel.crisis.dto.FlightOption>>() {});
+                .entity(new ParameterizedTypeReference<List<FlightOption>>() {});
     }
 }
