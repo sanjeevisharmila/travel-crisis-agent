@@ -4,6 +4,7 @@ import com.example.travel_crisis_agent.agents.ConciergeAgent;
 import com.example.travel_crisis_agent.agents.FlightFinderAgent;
 import com.example.travel_crisis_agent.agents.TicketRulesAgent;
 import com.example.travel_crisis_agent.dto.TripState;
+import com.example.travel_crisis_agent.entity.CrisisAuditLogEntity;
 import com.example.travel_crisis_agent.entity.TripEntity;
 import com.example.travel_crisis_agent.repo.CrisisAuditLogRepository;
 import com.example.travel_crisis_agent.repo.RedisTripStateStore;
@@ -18,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import com.travel.crisis.dto.ConciergeProposal;
 
 @RequiredArgsConstructor
 @Component

@@ -1,10 +1,7 @@
 package com.example.travel_crisis_agent.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 @Entity
@@ -13,6 +10,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name="crisis_audit_logs")
+@Builder
 public class CrisisAuditLogEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
