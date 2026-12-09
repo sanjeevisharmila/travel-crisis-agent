@@ -31,7 +31,7 @@ spring:
         ai:
           google:
             genai:
-              api-key: AQ.Ab8RN6LW3vMz8iz6gDeN_RfBVE0B37JQ5KbqpNIpLhdKgXBpHQ
+              api-key: ${GEMINI_API_KEY:}
               chat:
                 options:
                   model: gemini-2.5-flash
