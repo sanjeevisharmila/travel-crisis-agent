@@ -32,7 +32,7 @@ spring:
   ai:
     google:
       genai:
-        api-key: ${GEMINI_API_KEY}
+        api-key: ${Flight_Flinder_API_Key}
         chat:
           model: gemini-2.5-flash
           temperature: 0.2
