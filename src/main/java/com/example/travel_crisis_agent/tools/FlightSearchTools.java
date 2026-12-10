@@ -1,5 +1,6 @@
 package com.example.travel_crisis_agent.tools;
 
+import com.example.travel_crisis_agent.config.JsonObjectToolResultConverter;
 import com.example.travel_crisis_agent.dto.FlightOption;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -9,7 +10,10 @@ import java.util.List;
 
 @Component
 public class FlightSearchTools {
-    @Tool(description = "Search available evening flights between two airports after a given arrival time (HH:mm).")
+    @Tool(
+            description = "Searches for available replacement flights departing after the passenger's new arrival plus buffer time",
+            resultConverter = JsonObjectToolResultConverter.class
+    )
     public List<FlightOption> searchLaterFlights(
             @ToolParam(description = "Origin airport IATA code, e.g. DEL") String origin,
             @ToolParam(description = "Destination airport IATA code, e.g. LHR") String destination,
