@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: travel-crisis-agent
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:travel-crisis-agent/.env[.properties]
   threads:
     virtual:
       enabled: true
