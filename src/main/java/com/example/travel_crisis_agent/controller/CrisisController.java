@@ -32,7 +32,9 @@ public class CrisisController {
     }
 
     @PostMapping("/{tripId}/confirm")
-    public TripState confirmRebooking(@PathVariable String tripId) {
-        return orchestrator.confirmAndExecute(tripId);
+    public ResponseEntity<TripState> confirmRebooking(
+            @PathVariable String tripId,
+            @RequestParam(required = false) String flightNumber) {
+        return ResponseEntity.ok(orchestrator.confirmAndExecute(tripId, flightNumber));
     }
 }

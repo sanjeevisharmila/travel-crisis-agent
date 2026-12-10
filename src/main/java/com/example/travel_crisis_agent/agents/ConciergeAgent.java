@@ -1,10 +1,12 @@
 package com.example.travel_crisis_agent.agents;
 
+import com.example.travel_crisis_agent.dto.ConciergeProposal;
+import com.example.travel_crisis_agent.dto.FlightOption;
+import com.example.travel_crisis_agent.dto.PolicyEntitlement;
 import com.example.travel_crisis_agent.entity.TripEntity;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
-import com.travel.crisis.dto.PolicyEntitlement;
-import com.travel.crisis.dto.FlightOption;
+
 import java.util.List;
 
 @Service
@@ -14,17 +16,16 @@ public class ConciergeAgent {
     public ConciergeAgent(ChatClient.Builder builder) {
         this.chatClient = builder
                 .defaultSystem("""
-                You are the Travel Concierge Manager Agent.
-                Review the available replacement flights and the passenger's policy entitlements.
-                1. Pick the flight that costs ₹0 (covered by free rebooking on the allowed airline) if available.
-                2. Set finalCostInr to 0 if free rebooking applies, otherwise use the flight's priceInInr.
-                3. Write a short, calm, clear mobile alert explaining the fix and meal voucher.
-                4. Draft a polite late check-in email to the passenger's hotel.
-                """)
+You are the Travel Concierge Manager Agent.
+Review the available replacement flights and the passenger's policy entitlements.
+1. If freeRebookingEligible is true and a flight on allowedAirline exists, recommend that flight and set finalCostInr to 0.
+2. If NO free flight is available, recommend the lowest-priced option as a default, set finalCostInr to its priceInInr, and clearly list ALL available flight choices (flight number, departure time, and price) in passengerNotification so the customer can choose between lowest cost or earliest departure.
+3. Draft a polite late check-in email to the passenger's hotel mentioning the airline delay and upcoming rebooking.
+""")
                 .build();
     }
 
-    public com.travel.crisis.dto.ConciergeProposal createProposal(TripEntity trip, List<FlightOption> options, PolicyEntitlement rules) {
+    public ConciergeProposal createProposal(TripEntity trip, List<FlightOption> options, PolicyEntitlement rules) {
         String prompt = """
             Passenger: %s
             Missed Flight: %s (scheduled %s)
@@ -43,6 +44,6 @@ public class ConciergeAgent {
         return chatClient.prompt()
                 .user(prompt)
                 .call()
-                .entity(com.travel.crisis.dto.ConciergeProposal.class);
+                .entity(ConciergeProposal.class);
     }
 }

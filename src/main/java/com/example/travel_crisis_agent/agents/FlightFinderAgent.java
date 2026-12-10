@@ -1,12 +1,12 @@
 package com.example.travel_crisis_agent.agents;
 
+import com.example.travel_crisis_agent.dto.FlightOption;
 import com.example.travel_crisis_agent.tools.FlightSearchTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
-import com.travel.crisis.dto.FlightOption;
-import java.util.List;
 
+import java.util.List;
 @Service
 public class FlightFinderAgent {
     private final ChatClient chatClient;

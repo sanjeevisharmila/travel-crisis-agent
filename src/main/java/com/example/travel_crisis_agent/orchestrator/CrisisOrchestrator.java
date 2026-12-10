@@ -3,6 +3,9 @@ package com.example.travel_crisis_agent.orchestrator;
 import com.example.travel_crisis_agent.agents.ConciergeAgent;
 import com.example.travel_crisis_agent.agents.FlightFinderAgent;
 import com.example.travel_crisis_agent.agents.TicketRulesAgent;
+import com.example.travel_crisis_agent.dto.ConciergeProposal;
+import com.example.travel_crisis_agent.dto.FlightOption;
+import com.example.travel_crisis_agent.dto.PolicyEntitlement;
 import com.example.travel_crisis_agent.dto.TripState;
 import com.example.travel_crisis_agent.entity.CrisisAuditLogEntity;
 import com.example.travel_crisis_agent.entity.TripEntity;
@@ -12,14 +15,12 @@ import com.example.travel_crisis_agent.repo.TripRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import com.travel.crisis.dto.FlightOption;
 import tools.jackson.databind.ObjectMapper;
-import com.travel.crisis.dto.PolicyEntitlement;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import com.travel.crisis.dto.ConciergeProposal;
 
 @RequiredArgsConstructor
 @Component
@@ -90,7 +91,7 @@ public class CrisisOrchestrator {
     }
 
     @Transactional
-    public TripState confirmAndExecute(String tripId) {
+    public TripState confirmAndExecute(String tripId, String selectedFlightNumber) {
         TripState activeState = redisStore.findById(tripId)
                 .orElseThrow(() -> new IllegalStateException("No active crisis session in Redis for: " + tripId));
 
@@ -98,13 +99,23 @@ public class CrisisOrchestrator {
             throw new IllegalStateException("Trip is not awaiting approval.");
         }
 
-        String newFlight = activeState.proposal().recommendedFlightNumber();
-        System.out.println("[ACTION: BOOKING] Rebooked " + activeState.passengerName() + " onto " + newFlight);
-        System.out.println("[ACTION: EMAIL] Sent to " + activeState.hotelEmail() + " -> " + activeState.proposal().draftedHotelEmail());
+        String chosenFlightNumber = (selectedFlightNumber != null && !selectedFlightNumber.isBlank())
+                ? selectedFlightNumber
+                : activeState.proposal().recommendedFlightNumber();
+
+        FlightOption chosenOption = activeState.foundFlights().stream()
+                .filter(f -> f.flightNumber().equalsIgnoreCase(chosenFlightNumber))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Invalid flight selection: " + chosenFlightNumber));
+
+        System.out.println("[ACTION: BOOKING] Rebooked " + activeState.passengerName()
+                + " onto " + chosenOption.flightNumber() + " (₹" + chosenOption.priceInInr() + ")");
+        System.out.println("[ACTION: EMAIL] Sent to " + activeState.hotelEmail()
+                + " -> " + activeState.proposal().draftedHotelEmail());
 
         TripEntity trip = tripRepository.findById(tripId).orElseThrow();
         trip.setStatus("RESOLVED");
-        trip.setConfirmedNewFlight(newFlight);
+        trip.setConfirmedNewFlight(chosenOption.flightNumber());
         trip.setUpdatedAt(LocalDateTime.now());
         tripRepository.save(trip);
 
@@ -125,9 +136,9 @@ public class CrisisOrchestrator {
                 activeState.leg1Flight(),
                 activeState.leg1Destination(),
                 activeState.newArrivalTime(),
-                newFlight,
+                chosenOption.flightNumber(),
                 activeState.leg2Destination(),
-                "21:15",
+                chosenOption.departureTime(),
                 activeState.ticketType(),
                 activeState.delayMinutes(),
                 activeState.foundFlights(),
