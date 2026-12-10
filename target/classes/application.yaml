@@ -32,16 +32,13 @@ spring:
     redis:
       host: localhost
       port: 6379
-
-  ai:
-    google:
-      genai:
-        api-key: ${Flight_Flinder_API_Key}
-        chat:
+ai:
+  google:
+    genai:
+      api-key: ${Flight_Flinder_API_Key}
+      chat:
+        options:
           model: gemini-3.5-flash-lite
           temperature: 0.2
-
-app:
-  redis:
-    trip-key-prefix: "trip:crisis:"
-    trip-ttl-hours: 48
+          max-output-tokens: 4096
+          thinking-budget: 0
