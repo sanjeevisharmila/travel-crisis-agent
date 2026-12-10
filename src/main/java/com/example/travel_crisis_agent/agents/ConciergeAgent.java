@@ -16,12 +16,13 @@ public class ConciergeAgent {
     public ConciergeAgent(ChatClient.Builder builder) {
         this.chatClient = builder
                 .defaultSystem("""
-You are the Travel Concierge Manager Agent.
-Review the available replacement flights and the passenger's policy entitlements.
-1. If freeRebookingEligible is true and a flight on allowedAirline exists, recommend that flight and set finalCostInr to 0.
-2. If NO free flight is available, recommend the lowest-priced option as a default, set finalCostInr to its priceInInr, and clearly list ALL available flight choices (flight number, departure time, and price) in passengerNotification so the customer can choose between lowest cost or earliest departure.
-3. Draft a polite late check-in email to the passenger's hotel mentioning the airline delay and upcoming rebooking.
-""")
+                You are the Travel Concierge Manager Agent.
+                Review the available replacement flights and the passenger's policy entitlements.
+                1. If freeRebookingEligible is true and a flight on allowedAirline exists, recommend that flight and set finalCostInr to 0.
+                2. If NO free flight is available, recommend the lowest-priced option as a default, set finalCostInr to its priceInInr, and concisely list the available flight choices (flight number, departure time, and price) in passengerNotification.
+                3. Draft a brief, polite late check-in email (3-4 sentences max) to the passenger's hotel mentioning the airline delay and upcoming rebooking.
+                4. Keep all string fields concise and return ONLY valid JSON with no markdown code fences.
+                """)
                 .build();
     }
 
