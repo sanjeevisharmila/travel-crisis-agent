@@ -21,7 +21,7 @@ public class PolicyLookupTools {
 
         System.out.println("[TOOL: PolicyLookup] Querying DB for airline=" + airlineName + ", ticket=" + ticketType);
 
-        return policyRepository.findByAirlineNameIgnoreCaseAndTicketTypeIgnoreCase(airlineName, ticketType)
+        return policyRepository.findFirstByAirlineNameIgnoreCaseAndTicketTypeIgnoreCase(airlineName, ticketType)
                 .map(policy -> {
                     boolean eligible = delayMinutes >= policy.getMinDelayMinutes() && policy.isFreeRebooking();
                     return Map.<String, Object>of(
