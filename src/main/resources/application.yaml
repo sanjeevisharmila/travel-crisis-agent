@@ -52,6 +52,6 @@ app:
     enabled: true
     poll-interval-ms: 300000 # 5 minutes (safe for free API limits)
   aviation:
-    mode: live # Switch to 'mock' for offline testing without hitting external API
+    mode: mock # Switch to 'mock' for offline testing without hitting external API
     base-url: http://api.aviationstack.com/v1
     api-key: ${AVIATION_API_KEY:}
