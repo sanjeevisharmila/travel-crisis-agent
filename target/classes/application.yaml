@@ -42,7 +42,7 @@ spring:
           options:
             model: gemini-3.5-flash-lite
             temperature: 0.2
-            max-output-tokens: 4096
+            max-output-tokens: 8192
 
 app:
   redis:
@@ -52,6 +52,6 @@ app:
     enabled: true
     poll-interval-ms: 300000 # 5 minutes (safe for free API limits)
   aviation:
-    mode: live # Switch to 'mock' for offline testing without hitting external API
+    mode: mock # Switch to 'mock' for offline testing without hitting external API
     base-url: http://api.aviationstack.com/v1
     api-key: ${AVIATION_API_KEY:}

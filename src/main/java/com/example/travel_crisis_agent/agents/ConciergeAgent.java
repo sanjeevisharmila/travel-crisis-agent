@@ -28,16 +28,19 @@ public class ConciergeAgent {
 
     public ConciergeProposal createProposal(TripEntity trip, List<FlightOption> options, PolicyEntitlement rules) {
         String prompt = """
-            Passenger: %s
-            Missed Flight: %s (scheduled %s)
-            Hotel Email: %s
-            Available Flights: %s
-            Policy Entitlements: %s
-            """.formatted(
+        Passenger: %s | Hotel Email: %s | Airline: %s (%s)
+        Arrival Hub: %s (Scheduled: %s) | Missed Flight: %s to %s
+        Available Flights: %s
+        Policy Entitlements: %s
+        """.formatted(
                 trip.getPassengerName(),
-                trip.getLeg2Flight(),
-                trip.getLeg2ScheduledDeparture().toLocalTime(),
                 trip.getHotelEmail(),
+                trip.getAirlineName(),
+                trip.getTicketType(),
+                trip.getLeg1Destination(),
+                trip.getLeg1ScheduledArrival(),
+                trip.getLeg2Flight(),
+                trip.getLeg2Destination(),
                 options,
                 rules
         );
