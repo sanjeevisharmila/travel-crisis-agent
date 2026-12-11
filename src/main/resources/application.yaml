@@ -48,3 +48,10 @@ app:
   redis:
     trip-key-prefix: "trip:crisis:"
     trip-ttl-hours: 48
+    watcher:
+      enabled: true
+      poll-interval-ms: 300000 # 5 minutes (safe for free API limits)
+      aviation:
+        mode: live # Switch to 'mock' for offline testing without hitting external API
+        base-url: http://api.aviationstack.com/v1
+        api-key: ${AVIATION_API_KEY:}

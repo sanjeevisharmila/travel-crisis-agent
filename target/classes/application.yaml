@@ -43,7 +43,6 @@ spring:
             model: gemini-3.5-flash-lite
             temperature: 0.2
             max-output-tokens: 4096
-            thinking-budget: 0
 
 app:
   redis:
