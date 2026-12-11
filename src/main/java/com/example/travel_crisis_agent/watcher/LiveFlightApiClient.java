@@ -2,11 +2,12 @@ package com.example.travel_crisis_agent.watcher;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.Map;
-
+@Service
 public class LiveFlightApiClient {
     private final RestClient restClient;
     private final String apiKey;
