@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Travel Crisis Agent — Compare &amp; Select Last-Mile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6">
+<div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-white">Choose Your Post-Flight Ride</h1>
+            <p class="text-slate-400 text-sm mt-1">
+                Compare Normal/Fastest, Affordable, and Comfort side-by-side (&le; 300 km) &bull; Trip:
+                <span id="tripLabel" class="text-sky-400 font-semibold">TRIP_102</span>
+            </p>
+        </div>
+        <div class="flex items-center gap-2">
+            <input id="tripInput" type="text" value="TRIP_102"
+                   class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-sky-500 w-36" />
+            <button onclick="loadAllOptions()"
+                    class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-4 py-1.5 rounded-lg">
+                Load Options
+            </button>
+        </div>
+    </div>
+
+    <!-- Status / Error -->
+    <div id="status" class="text-sm text-slate-400 mb-4 hidden"></div>
+
+    <!-- 3-Column Comparison Grid -->
+    <div id="grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+    <!-- Confirmation Banner (shown after Select & Continue) -->
+    <div id="confirmation" class="mt-6 hidden"></div>
+</div>
+
+<script>
+    const CATEGORY_META = {
+        FASTEST:    { title: 'Normal / Fastest', icon: '&#9889;', accent: 'border-sky-500/50',     badge: 'bg-sky-500/20 text-sky-300' },
+        AFFORDABLE: { title: 'Affordable',       icon: '&#128176;', accent: 'border-emerald-500/50', badge: 'bg-emerald-500/20 text-emerald-300' },
+        COMFORT:    { title: 'Comfort',          icon: '&#128715;', accent: 'border-violet-500/50',  badge: 'bg-violet-500/20 text-violet-300' }
+    };
+
+    async function loadAllOptions() {
+        const tripId = document.getElementById('tripInput').value.trim() || 'TRIP_102';
+        document.getElementById('tripLabel').textContent = tripId;
+
+        const statusEl = document.getElementById('status');
+        const gridEl = document.getElementById('grid');
+        const confirmEl = document.getElementById('confirmation');
+
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = 'Loading all travel options...';
+        gridEl.innerHTML = '';
+        confirmEl.classList.add('hidden');
+        confirmEl.innerHTML = '';
+
+        try {
+            const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}/last-mile/all`);
+            if (!res.ok) {
+                statusEl.textContent = res.status === 404
+                    ? `Trip "${tripId}" not found.`
+                    : `Error loading options (HTTP ${res.status}).`;
+                return;
+            }
+
+            const grouped = await res.json();
+            const order = ['FASTEST', 'AFFORDABLE', 'COMFORT'];
+            const hasAny = order.some(k => Array.isArray(grouped[k]) && grouped[k].length > 0);
+
+            if (!hasAny) {
+                statusEl.textContent = 'No local options available (distance is missing or over 300 km).';
+                return;
+            }
+
+            statusEl.classList.add('hidden');
+            gridEl.innerHTML = order.map(pref => {
+                const meta = CATEGORY_META[pref];
+                const list = grouped[pref] || [];
+                const top = list[0];
+                if (!top) return '';
+
+                const totalMin = top.bookingWaitMinutes + top.pickupWalkMinutes
+                               + top.journeyMinutes + top.dropoffWalkMinutes;
+                const stars = '&#9733;'.repeat(top.comfortScore) + '&#9734;'.repeat(5 - top.comfortScore);
+                const statusBadge = top.isCatchable
+                    ? '<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ON TIME</span>'
+                    : '<span class="text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">TOO LATE</span>';
+
+                const altRows = list.slice(1).map(alt => {
+                    const altMin = alt.bookingWaitMinutes + alt.pickupWalkMinutes
+                                 + alt.journeyMinutes + alt.dropoffWalkMinutes;
+                    return `
+                        <div class="flex items-center justify-between text-xs py-1.5 border-t border-slate-800/80 text-slate-300">
+                            <span>${alt.provider} <span class="text-slate-500">(${altMin}m)</span></span>
+                            <span class="font-medium">&#8377;${alt.costInr}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const encodedOpt = encodeURIComponent(JSON.stringify(top));
+
+                return `
+                    <div class="bg-slate-900 border ${meta.accent} rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${meta.badge}">
+                                    ${meta.icon} ${meta.title}
+                                </span>
+                                ${statusBadge}
+                            </div>
+
+                            <h2 class="text-xl font-bold text-white">${top.provider}</h2>
+                            <p class="text-xs text-slate-400 mt-0.5">${top.mode.replace('_', ' ')} &bull; ${top.routeDetails} (${top.distanceKm} km)</p>
+
+                            <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-800 text-center">
+                                <div>
+                                    <div class="text-[11px] text-slate-400">Door-to-Door</div>
+                                    <div class="text-base font-bold text-white">${totalMin}m</div>
+                                </div>
+                                <div>
+                                    <div class="text-[11px] text-slate-400">Price</div>
+                                    <div class="text-base font-bold text-white">&#8377;${top.costInr}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[11px] text-slate-400">Comfort</div>
+                                    <div class="text-sm text-amber-400">${stars}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 text-[11px] text-slate-400">
+                                Book ${top.bookingWaitMinutes}m &bull; Pickup ${top.pickupWalkMinutes}m &bull; Ride ${top.journeyMinutes}m &bull; Walk ${top.dropoffWalkMinutes}m
+                            </div>
+                            <div class="mt-2 text-xs text-sky-300">${top.recommendationTag}</div>
+
+                            ${altRows ? `<div class="mt-4"><div class="text-[11px] text-slate-500 mb-1">Other options:</div>${altRows}</div>` : ''}
+                        </div>
+
+                        <button onclick="selectOption('${pref}', '${encodedOpt}')"
+                                class="mt-5 w-full bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+                            Select &amp; Continue
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            statusEl.textContent = 'Could not reach backend API.';
+        }
+    }
+
+    async function selectOption(preference, encodedOpt) {
+        const tripId = document.getElementById('tripInput').value.trim() || 'TRIP_102';
+        const selectedOption = JSON.parse(decodeURIComponent(encodedOpt));
+        const confirmEl = document.getElementById('confirmation');
+
+        try {
+            const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}/last-mile/select`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ preference, selectedOption })
+            });
+
+            if (!res.ok) {
+                confirmEl.classList.remove('hidden');
+                confirmEl.innerHTML = `<div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-4 text-rose-300 text-sm">Could not save selection (HTTP ${res.status}).</div>`;
+                return;
+            }
+
+            const result = await res.json();
+            const opt = result.selectedOption;
+            const totalMin = opt.bookingWaitMinutes + opt.pickupWalkMinutes
+                           + opt.journeyMinutes + opt.dropoffWalkMinutes;
+
+            confirmEl.classList.remove('hidden');
+            confirmEl.innerHTML = `
+                <div class="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-5">
+                    <h3 class="text-lg font-bold text-emerald-300">Selection Confirmed &mdash; ${result.tripId}</h3>
+                    <p class="text-slate-200 text-sm mt-1">
+                        <strong>${opt.provider}</strong> (${result.selectedPreference})
+                        &bull; ${totalMin} min door-to-door
+                        &bull; &#8377;${opt.costInr}
+                    </p>
+                    <p class="text-xs text-slate-400 mt-2">Next process: ${result.nextStep}</p>
+                </div>
+            `;
+            confirmEl.scrollIntoView({ behavior: 'smooth' });
+        } catch (err) {
+            confirmEl.classList.remove('hidden');
+            confirmEl.innerHTML = `<div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-4 text-rose-300 text-sm">Network error while confirming selection.</div>`;
+        }
+    }
+
+    loadAllOptions();
+</script>
+</body>
+</html>

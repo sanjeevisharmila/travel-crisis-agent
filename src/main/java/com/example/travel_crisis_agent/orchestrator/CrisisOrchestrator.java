@@ -2,11 +2,9 @@ package com.example.travel_crisis_agent.orchestrator;
 
 import com.example.travel_crisis_agent.agents.ConciergeAgent;
 import com.example.travel_crisis_agent.agents.FlightFinderAgent;
+import com.example.travel_crisis_agent.agents.LastMileTransitAgent;
 import com.example.travel_crisis_agent.agents.TicketRulesAgent;
-import com.example.travel_crisis_agent.dto.ConciergeProposal;
-import com.example.travel_crisis_agent.dto.FlightOption;
-import com.example.travel_crisis_agent.dto.PolicyEntitlement;
-import com.example.travel_crisis_agent.dto.TripState;
+import com.example.travel_crisis_agent.dto.*;
 import com.example.travel_crisis_agent.entity.CrisisAuditLogEntity;
 import com.example.travel_crisis_agent.entity.TripEntity;
 import com.example.travel_crisis_agent.repo.CrisisAuditLogRepository;
@@ -31,6 +29,7 @@ public class CrisisOrchestrator {
     private final FlightFinderAgent flightFinderAgent;
     private final TicketRulesAgent ticketRulesAgent;
     private final ConciergeAgent conciergeAgent;
+    private final LastMileTransitAgent lastMileTransitAgent;
     private final ObjectMapper objectMapper;
 
     @Transactional
@@ -58,6 +57,14 @@ public class CrisisOrchestrator {
 
         List<FlightOption> foundFlights = flightsFuture.join();
         PolicyEntitlement policyRules = policyFuture.join();
+        List<LastMileOption> lastMileOptions = lastMileTransitAgent.findPostFlightOptions(
+                trip.getLeg2Destination(),      // arrival airport
+                trip.getFinalDestination(),     // final destination
+                trip.getLastMileDistanceKm(),   // distance in km (<= 300)
+                newArrival,                     // landing time
+                trip.getMustArriveBy(),         // optional cutoff
+                trip.getTravelPreference()      // FASTEST / AFFORDABLE / COMFORT
+        );
 
         ConciergeProposal proposal = conciergeAgent.createProposal(trip, foundFlights, policyRules);
 
@@ -162,4 +169,5 @@ public class CrisisOrchestrator {
             throw new RuntimeException("Failed to serialize audit log", e);
         }
     }
+
 }

@@ -77,3 +77,17 @@ VALUES
         'Saver-Economy', 'MONITORING', CURRENT_TIMESTAMP
     )
 ON CONFLICT (trip_id) DO NOTHING;
+
+ALTER TABLE trips
+    ADD COLUMN IF NOT EXISTS final_destination VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS last_mile_distance_km INT,
+    ADD COLUMN IF NOT EXISTS must_arrive_by TIMESTAMP,
+    ADD COLUMN IF NOT EXISTS travel_preference VARCHAR(20) DEFAULT 'FASTEST';
+
+-- Sample row for quick testing
+UPDATE trips
+SET final_destination = 'Whitefield, Bengaluru',
+    last_mile_distance_km = 42,
+    must_arrive_by = '2026-12-31 23:30:00',
+    travel_preference = 'FASTEST'
+WHERE trip_id = 'TRIP_102';

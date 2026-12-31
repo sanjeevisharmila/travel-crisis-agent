@@ -1,9 +1,7 @@
 package com.example.travel_crisis_agent.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.example.travel_crisis_agent.dto.TravelPreference;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -49,4 +47,29 @@ public class TripEntity {
 
     private String confirmedNewFlight;
     private LocalDateTime updatedAt;
+
+    @Column(name = "final_destination")
+    private String finalDestination;
+
+    @Column(name = "last_mile_distance_km")
+    private Integer lastMileDistanceKm;
+
+    @Column(name = "must_arrive_by")
+    private LocalDateTime mustArriveBy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "travel_preference")
+    private TravelPreference travelPreference = TravelPreference.FASTEST;
+
+    public String getFinalDestination() { return finalDestination; }
+    public void setFinalDestination(String finalDestination) { this.finalDestination = finalDestination; }
+
+    public Integer getLastMileDistanceKm() { return lastMileDistanceKm; }
+    public void setLastMileDistanceKm(Integer lastMileDistanceKm) { this.lastMileDistanceKm = lastMileDistanceKm; }
+
+    public LocalDateTime getMustArriveBy() { return mustArriveBy; }
+    public void setMustArriveBy(LocalDateTime mustArriveBy) { this.mustArriveBy = mustArriveBy; }
+
+    public TravelPreference getTravelPreference() { return travelPreference; }
+    public void setTravelPreference(TravelPreference travelPreference) { this.travelPreference = travelPreference; }
 }
