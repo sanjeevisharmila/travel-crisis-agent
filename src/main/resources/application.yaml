@@ -7,10 +7,7 @@ spring:
   application:
     name: travel-crisis-agent
   config:
-    import:
-      - optional:file:.env[.properties]
-      - optional:file:travel-crisis-agent/.env[.properties]
-      - optional:file:../.env[.properties]
+    import: "optional:file:.env[.properties],optional:file:travel-crisis-agent/.env[.properties],optional:file:../.env[.properties]"
   threads:
     virtual:
       enabled: true
