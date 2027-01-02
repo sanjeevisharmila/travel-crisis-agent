@@ -7,10 +7,7 @@ spring:
   application:
     name: travel-crisis-agent
   config:
-    import:
-      - optional:file:.env[.properties]
-      - optional:file:travel-crisis-agent/.env[.properties]
-      - optional:file:../.env[.properties]
+    import: "optional:file:.env[.properties],optional:file:travel-crisis-agent/.env[.properties],optional:file:../.env[.properties]"
   threads:
     virtual:
       enabled: true
@@ -52,9 +49,9 @@ app:
     trip-ttl-hours: 48
   watcher:
     enabled: true
-    poll-interval-ms: 10000 # 10 seconds for testing (change back to 300000 later)
+    poll-interval-ms: 10000
   aviation:
-    mode: live # Switch to 'mock' for offline testing without hitting external API
+    mode: live
     base-url: http://api.aviationstack.com/v1
     api-key: ${AVIATION_API_KEY:}
   webhook:
