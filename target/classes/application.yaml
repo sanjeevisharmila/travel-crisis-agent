@@ -51,7 +51,7 @@ app:
     enabled: true
     poll-interval-ms: 10000
   aviation:
-    mode: live
+    mode: mock
     base-url: http://api.aviationstack.com/v1
     api-key: ${AVIATION_API_KEY:}
   webhook:
