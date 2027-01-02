@@ -1,27 +1,27 @@
 package com.example.travel_crisis_agent.watcher;
 
 import com.example.travel_crisis_agent.entity.TripEntity;
-import com.example.travel_crisis_agent.orchestrator.CrisisOrchestrator;
 import com.example.travel_crisis_agent.repo.TripRepository;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @ConditionalOnProperty(name = "app.watcher.enabled", havingValue = "true", matchIfMissing = true)
 public class FlightWatcher {
     private final TripRepository tripRepository;
-    private final CrisisOrchestrator orchestrator;
     private final LiveFlightApiClient liveFlightApiClient;
+    private final RestClient restClient = RestClient.create();
 
     public FlightWatcher(TripRepository tripRepository,
-                         CrisisOrchestrator orchestrator,
                          LiveFlightApiClient liveFlightApiClient) {
         this.tripRepository = tripRepository;
-        this.orchestrator = orchestrator;
         this.liveFlightApiClient = liveFlightApiClient;
     }
 
@@ -46,9 +46,33 @@ public class FlightWatcher {
                             + " (" + trip.getLeg1Flight() + " delayed by " + delayMinutes
                             + " mins, new arrival: " + estimatedArrival + ")");
 
-                    orchestrator.processDelayAlert(trip.getTripId(), delayMinutes);
+                    fireDelayWebhook(trip.getTripId(), trip.getLeg1Flight(), delayMinutes);
                 }
             }
+        }
+    }
+
+    private void fireDelayWebhook(String tripId, String flightNumber, int delayMinutes) {
+        Map<String, Object> payload = Map.of(
+                "tripId", tripId,
+                "flightNumber", flightNumber != null ? flightNumber : "UNKNOWN",
+                "delayMinutes", delayMinutes,
+                "status", "DELAYED"
+        );
+
+        try {
+            restClient.post()
+                    .uri("http://localhost:8080/api/trips/webhooks/flight-delay")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("X-Webhook-Secret", "local-demo-secret")
+                    .body(payload)
+                    .retrieve()
+                    .toBodilessEntity();
+
+            System.out.println("[AUTO-WEBHOOK] Fired delay webhook for " + tripId
+                    + " (" + flightNumber + ", +" + delayMinutes + " mins)");
+        } catch (Exception e) {
+            System.err.println("[AUTO-WEBHOOK] Failed to send webhook for " + tripId + ": " + e.getMessage());
         }
     }
 }

@@ -297,6 +297,38 @@
             `;
         }
     }
+
+    // AUTO-POLLING: Check Redis every 5 seconds for automatic watcher alerts
+    let watcherTimer = null;
+
+    async function pollForAutoDelay() {
+        const tripId = document.getElementById('tripInput').value.trim() || 'TRIP_102';
+        try {
+            const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}`);
+            if (!res.ok) return;
+
+            const state = await res.json();
+            if (state && state.status === 'AWAITING_APPROVAL') {
+                setStatus(`Automatic agent alert: delay detected for ${tripId}. Choose a replacement flight.`);
+                renderFlightSection(state);
+                if (watcherTimer) {
+                    clearInterval(watcherTimer);
+                    watcherTimer = null;
+                }
+            } else if (state && state.status === 'RESOLVED') {
+                setStatus(`${tripId} is already resolved.`);
+            } else {
+                setStatus(`Watching ${tripId} automatically... no delay detected yet.`);
+            }
+        } catch (e) {
+            // Ignore transient network errors while polling
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        pollForAutoDelay();
+        watcherTimer = setInterval(pollForAutoDelay, 5000);
+    });
 </script>
 </body>
 </html>

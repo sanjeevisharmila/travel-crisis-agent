@@ -10,6 +10,7 @@ import com.example.travel_crisis_agent.repo.TripRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.stringtemplate.v4.ST;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,6 +31,13 @@ public class CrisisController {
             LastMileOption selectedOption
     ) {}
 
+    public record FlightDelayWebhookEvent(
+            String tripId,
+            String flightNumber,
+            int delayMinutes,
+            String status
+    ) {}
+
     @GetMapping("/{tripId}")
     public ResponseEntity<?> getTrip(@PathVariable String tripId) {
         return redisStore.findById(tripId)
@@ -44,6 +52,32 @@ public class CrisisController {
         return orchestrator.processDelayAlert(tripId, delayMinutes);
     }
 
+    @PostMapping("/webhooks/flight-delay")
+    public ResponseEntity<Map<String, Object>> onFlightDelayWebhook(
+            @RequestHeader(value = "X-Webhook-Secret", required = false) String incomingSecret,
+            @RequestBody FlightDelayWebhookEvent event
+    ) {
+        if (!"local-demo-secret".equals(incomingSecret)) {
+            return ResponseEntity.status(401)
+                    .body(Map.of("error", "Invalid or missing X-Webhook-Secret header"));
+        }
+
+        if (event.tripId() == null || event.tripId().isBlank() || event.delayMinutes() <= 0) {
+            return ResponseEntity.ok(Map.of("accepted", false, "message", "No actionable delay"));
+        }
+
+        Thread.startVirtualThread(() -> {
+            System.out.println("[WEBHOOK] Delay event received for " + event.tripId()
+                    + " (" + event.flightNumber() + ", +" + event.delayMinutes() + " mins)");
+            orchestrator.processDelayAlert(event.tripId(), event.delayMinutes());
+        });
+
+        return ResponseEntity.accepted().body(Map.of(
+                "accepted", true,
+                "tripId", event.tripId(),
+                "delayMinutes", event.delayMinutes()
+        ));
+    }
     @PostMapping("/{tripId}/confirm")
     public ResponseEntity<TripState> confirmRebooking(
             @PathVariable String tripId,
