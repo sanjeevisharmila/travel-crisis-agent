@@ -29,12 +29,15 @@ public class FlightWatcher {
     public void monitorScheduledTrips() {
         List<TripEntity> scheduledTrips = tripRepository.findByStatus("SCHEDULED");
         if (scheduledTrips.isEmpty()) {
-            return; // Zero API calls when no SCHEDULED trips exist
+            System.out.println("[WATCHER] No SCHEDULED trips found.");
+            return;
         }
 
         for (TripEntity trip : scheduledTrips) {
             int delayMinutes = liveFlightApiClient.fetchArrivalDelayMinutes(trip.getLeg1Flight());
 
+            System.out.println("[WATCHER] Checked " + trip.getTripId()
+                    + " (" + trip.getLeg1Flight() + ") -> delay: " + delayMinutes + " mins");
             if (delayMinutes > 0) {
                 LocalTime estimatedArrival = trip.getLeg1ScheduledArrival()
                         .toLocalTime()
@@ -47,6 +50,10 @@ public class FlightWatcher {
                             + " mins, new arrival: " + estimatedArrival + ")");
 
                     fireDelayWebhook(trip.getTripId(), trip.getLeg1Flight(), delayMinutes);
+                }
+                else {
+                    System.out.println("[WATCHER] Delay too small to miss connection (new arrival: "
+                            + estimatedArrival + " < leg2 departure: " + leg2Departure + ")");
                 }
             }
         }
